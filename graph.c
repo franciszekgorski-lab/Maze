@@ -1,0 +1,164 @@
+#include "graph.h"
+
+//connection
+Connection* Connection_Construct(int dest, int weight) {
+        Connection* temp = malloc(sizeof(Connection));
+        temp->dest = dest;
+        temp->weight = weight;
+
+        return temp;
+}
+
+void Connection_AddDescription(Connection* c, Stack s) {
+        c->stack = s;
+}
+
+//vertex
+Vertex* Vertex_Construct() {
+        Vertex* temp = malloc(sizeof(Vertex));
+        temp->count = 0;
+        temp->seen = 0;
+        temp->index = -1;
+        temp->distance = INT32_MAX;
+        temp->connection = NULL;
+        return temp;
+}
+
+void Vertex_AddConnection(Vertex* v, int dest, int weight) {
+        if ( v == NULL ) return;
+        v->count++;
+        v->connection = (Connection**)realloc(v->connection, v->count * sizeof(Connection*));
+        (*(v->connection + (v->count - 1))) = Connection_Construct(dest, weight);
+}
+
+void Vertex_DelConnection(Vertex* v, int index) {
+    if (!v || index < 0 || index >= v->count) return;
+
+    free(v->connection[index]);
+
+    v->connection[index] = v->connection[v->count - 1];
+
+    v->count--;
+
+    if (v->count == 0) {
+        free(v->connection);
+        v->connection = NULL;
+    } else {
+        v->connection = realloc(v->connection, v->count * sizeof(Connection*));
+    }
+}
+
+//graph
+Graph* Graph_Construct() {
+        Graph* temp = malloc(sizeof(Graph));
+        temp->vertices = temp->edges = 0;
+        temp->vertex = NULL;
+        return temp;
+}
+
+void Graph_AddVertex(Graph* g) {
+        if (g == NULL) return;
+        g->vertices++;
+        g->vertex = (Vertex**)realloc(g->vertex, g->vertices * sizeof(Vertex*));
+        *(g->vertex + (g->vertices - 1)) = Vertex_Construct();
+        (*(g->vertex + (g->vertices - 1)))->index = (g->vertices - 1);
+}
+
+void Graph_Init(Graph* g, int start, int end) {
+        if (g == NULL) return;
+        g->index = g->start = start;
+        g->end = end;
+
+        g->vertex[g->index]->distance = 0;
+}
+
+void Graph_DelDupliEdges(Graph* g) {
+        for (int i = 0; i < g->vertices; i++) {
+                Vertex* v = g->vertex[i];
+
+                for (int j = 0; j < v->count; j++) {
+                        Connection* c1 = v->connection[j];
+
+                        for (int k = j + 1; k < v->count; ) {
+                                Connection* c2 = v->connection[k];
+
+                                if (c1->dest == c2->dest &&
+                                        c1->weight == c2->weight) {
+
+                                        Vertex_DelConnection(v, k);
+                                } else {
+                                        k++;
+                                }
+                        }
+                }
+        }
+}
+
+void Graph_Clear(Graph* g) {
+        for (int i = 0; i < g->vertices; i++) {
+                Vertex* v = g->vertex[i];
+
+                for (int j = v->count - 1; j >= 0; j--) {
+                        Connection* c = v->connection[j];
+
+                        if (c->dest == v->index) {
+                                Vertex_DelConnection(v, j);
+                        } else {
+                                Vertex_AddConnection(g->vertex[c->dest], v->index, c->weight);
+                        }
+                }
+        }
+
+        Graph_DelDupliEdges(g);
+}
+
+void Graph_Solve(Graph* g) {
+        for (int i = 0; i < g->vertices; i++) {
+                g->vertex[i]->distance = INT32_MAX;
+        }
+        g->vertex[g->start]->distance = 0;
+
+        int* discovered = malloc(g->vertices * sizeof(int));
+
+        for (int i = 0; i < g->vertices; i++)
+                discovered[i] = 0;
+
+        while ( 1 ) {
+                int min_dist = 0;
+                        
+                for (int i = 0; i < g->vertices; i++) {
+                        if (discovered[i] == 1) continue;
+                        else {
+                                min_dist = i;
+                                break;
+                        }
+                }
+
+                for (int i = 0; i < g->vertices; i++) {
+                        if (discovered[i] == 1) continue;
+                        if (g->vertex[min_dist]->distance > g->vertex[i]->distance) {
+                                min_dist = i;
+                        }
+                }
+
+                if (g->vertex[min_dist]->distance == INT32_MAX) {
+                        break;
+                }
+
+                for (int i = 0; i < g->vertex[min_dist]->count; i++) {
+                        Connection* c = g->vertex[min_dist]->connection[i];
+
+                        if (g->vertex[min_dist]->distance == INT32_MAX)
+                                continue;
+
+                        int newDist = g->vertex[min_dist]->distance + c->weight;
+
+                        if (newDist < g->vertex[c->dest]->distance) {
+                                g->vertex[c->dest]->distance = newDist;
+                        }
+                }
+
+                discovered[min_dist] = 1;
+        }
+}
+
