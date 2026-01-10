@@ -27,6 +27,11 @@ int main(int argc, char* argv[]) {
                 return 1;
         }
 
+        if (cell_size < 5) {
+                printf("Wielkość komórki zbyt mała.\n");
+                return 1;
+        }
+
         Maze* maze = Maze_Construct(width, heigth, cell_size);
         Maze_CellSet(maze, start_x, start_y, START);
         Maze_CellSet(maze, end_x, end_y, END);
