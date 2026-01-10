@@ -60,5 +60,8 @@ void Graph_Clear(Graph* g);
 // Po wywołaniu vertex[i]->distance zawiera najkrótszą odległość od startu
 void Graph_Solve(Graph* g);
 
+// Wyświetla treść grafu
+void Graph_Print(Graph* g);
+
 // Czyszczenie
 void Graph_Free(Graph* g);

@@ -13,6 +13,12 @@ void Connection_AddDescription(Connection* c, Stack s) {
         c->stack = s;
 }
 
+void Connection_Print(Connection* c) {
+        printf(" - - - CONNECTION - - -\n");
+        printf("DESTINATION=%d\n", c->dest);
+        printf("WEIGHT=%d\n", c->weight);
+}
+
 void Connection_Free(Connection* c) {
         if (c == NULL) return;
         if (c->stack.movement != NULL) free(c->stack.movement);
@@ -34,7 +40,10 @@ void Vertex_AddConnection(Vertex* v, int dest, int weight) {
         if ( v == NULL ) return;
         v->count++;
         v->connection = (Connection**)realloc(v->connection, v->count * sizeof(Connection*));
-        (*(v->connection + (v->count - 1))) = Connection_Construct(dest, weight);
+        Connection* new_c = Connection_Construct(dest, weight);
+        new_c->stack.length = 0;
+        new_c->stack.movement = NULL;
+        (*(v->connection + (v->count - 1))) = new_c;
 }
 
 void Vertex_DelConnection(Vertex* v, int index) {
@@ -51,6 +60,18 @@ void Vertex_DelConnection(Vertex* v, int index) {
                 v->connection = NULL;
         } else {
                 v->connection = realloc(v->connection, v->count * sizeof(Connection*));
+        }
+}
+
+void Vertex_Print(Vertex* v) {
+        printf(" - - - - - VERTEX - - - - -\n");
+        printf("COUNT=%d\n", v->count);
+        printf("INDEX=%d\n", v->index);
+        printf("DISTANCE=%d\n", v->distance);
+
+        for (int i = 0; i < v->count; i++) {
+                printf("%d. ", i);
+                Connection_Print(v->connection[i]);
         }
 }
 
@@ -121,6 +142,20 @@ void Graph_Clear(Graph* g) {
                                 Vertex_DelConnection(v, j);
                         } else {
                                 Vertex_AddConnection(g->vertex[c->dest], v->index, c->weight);
+
+                                Connection* new_conn = g->vertex[c->dest]->connection[g->vertex[c->dest]->count - 1];
+
+                                if (c->stack.length > 0) {
+                                        new_conn->stack.length = c->stack.length;
+                                        new_conn->stack.movement = malloc(c->stack.length * sizeof(DIRS));
+                                        for (int k = 0; k < c->stack.length; k++) {
+                                                DIRS dir = c->stack.movement[c->stack.length - 1 - k];
+                                                Stack_InvertDir(&dir);
+                                                new_conn->stack.movement[k] = dir;
+                                        }
+
+                                }
+
                         }
                 }
         }
@@ -135,12 +170,16 @@ void Graph_Solve(Graph* g) {
         g->vertex[g->start]->distance = 0;
 
         int* discovered = malloc(g->vertices * sizeof(int));
-
+        
         for (int i = 0; i < g->vertices; i++)
                 discovered[i] = 0;
+        
+        for (int i = 0; i < g->vertices; i++) {
+                if (g->vertex[i]->index == -1) discovered[i] = 1;
+        }
 
         while ( 1 ) {
-                int min_dist = 0;
+                int min_dist = -1; // bylo 0
                         
                 for (int i = 0; i < g->vertices; i++) {
                         if (discovered[i] == 1) continue;
@@ -149,6 +188,8 @@ void Graph_Solve(Graph* g) {
                                 break;
                         }
                 }
+
+                if (min_dist == -1) break;
 
                 for (int i = 0; i < g->vertices; i++) {
                         if (discovered[i] == 1) continue;
@@ -164,9 +205,6 @@ void Graph_Solve(Graph* g) {
                 for (int i = 0; i < g->vertex[min_dist]->count; i++) {
                         Connection* c = g->vertex[min_dist]->connection[i];
 
-                        if (g->vertex[min_dist]->distance == INT32_MAX)
-                                continue;
-
                         int newDist = g->vertex[min_dist]->distance + c->weight;
 
                         if (newDist < g->vertex[c->dest]->distance) {
@@ -178,6 +216,19 @@ void Graph_Solve(Graph* g) {
         }
 
         free(discovered);
+}
+
+void Graph_Print(Graph* g) {
+        printf("START=%d\n", g->start);
+        printf("END=%d\n", g->end);
+        printf("EDGES=%d\n", g->edges);
+        printf("VERTICES=%d\n", g->vertices);
+        
+        for (int i = 0; i < g->vertices; i++) {
+                if (g->vertex[i]->index == -1) continue;
+                printf("%d. ", i);
+                Vertex_Print(g->vertex[i]);
+        }       
 }
 
 void Graph_Free(Graph* g) {

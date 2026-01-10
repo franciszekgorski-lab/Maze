@@ -60,6 +60,8 @@ int main(int argc, char* argv[]) {
         Graph_Init(graph, maze->start, maze->end); 
         Graph_Solve(graph);
 
+        Graph_Print(graph);
+
         PathCollection* all_paths = Graph_FindAllPaths(graph, graph->start, graph->end);
 
         Maze_DrawAllPaths(maze, graph, all_paths, renderer);

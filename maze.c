@@ -527,18 +527,62 @@ Graph* Maze_ConvertToGraph(Maze* m) {
         return g;
 }
 
-void Maze_DrawBestWay(Maze* m, Graph* g) {
+void Maze_DrawBestWayX(Maze* m, Graph* g) {
         m->index = m->end;
+        int previous = -1;
 
         while ( m->index != m->start ) {
-                int min = 0;
+                printf("%d\n", m->index);
+                if (g->vertex[m->index]->count == 0) return;
+
+                int min_d = 0;
                 for (int i = 0; i < g->vertex[m->index]->count; i++) {
                         Connection* c = g->vertex[m->index]->connection[i];
-                        if (g->vertex[g->vertex[m->index]->connection[min]->dest]->distance > g->vertex[c->dest]->distance) min = i; 
+
+                        if (c->dest == previous) continue;
+                        if ( (g->vertex[g->vertex[m->index]->connection[min_d]->dest]->distance > g->vertex[c->dest]->distance)
+                         && (c->weight < g->vertex[m->index]->connection[min_d]->weight) ) min_d = i; 
                 }
 
-                Maze_LoadSequence(m, &(g->vertex[m->index]->connection[min]->stack), m->index, BEST_WAY);
-                if (m->index == 0) return;
+                previous = m->index;
+                Maze_LoadSequence(m, &(g->vertex[m->index]->connection[min_d]->stack), m->index, BEST_WAY);
+        }
+}
+
+void Maze_DrawBestWay(Maze* m, Graph* g) {
+        if (g->vertex[m->end]->distance == INT32_MAX) {
+                printf("Brak ścieżki!\n");
+                return;
+        }
+        
+        int current_vertex = m->end;
+        m->index = m->end;
+        
+        while (current_vertex != m->start) {
+                if (g->vertex[current_vertex]->count == 0) return;
+                
+                int best_idx = -1;
+                
+                for (int i = 0; i < g->vertex[current_vertex]->count; i++) {
+                        Connection* c = g->vertex[current_vertex]->connection[i];
+                        
+                        // Sprawdź czy ta krawędź jest na najkrótszej ścieżce:
+                        // distance[current] == distance[neighbor] + weight
+                        if (g->vertex[current_vertex]->distance == 
+                            g->vertex[c->dest]->distance + c->weight) {
+                                best_idx = i;
+                                break;
+                        }
+                }
+                
+                if (best_idx == -1) return;
+                
+                Connection* best = g->vertex[current_vertex]->connection[best_idx];
+                
+                // Narysuj ścieżkę
+                Maze_LoadSequence(m, &(best->stack), m->index, BEST_WAY);
+                
+                current_vertex = best->dest;
         }
 }
 
