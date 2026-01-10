@@ -18,12 +18,6 @@ int main(int argc, char* argv[]) {
                 end_x = width - 1;
                 end_y = heigth - 1;
         }
-        else if (argc == 8) {
-                start_x     = atoi(argv[4]);
-                start_y     = atoi(argv[5]);
-                end_x       = atoi(argv[6]);
-                end_y       = atoi(argv[7]);
-        } else return 1;
 
         Maze* maze = Maze_Construct(width, heigth, cell_size);
         Maze_CellSet(maze, start_x, start_y, START);
@@ -50,7 +44,7 @@ int main(int argc, char* argv[]) {
         SDL_RenderPresent(renderer);
 
         Graph* graph = Maze_ConvertToGraph(maze);
-        Graph_Init(graph, 0, maze->size - 1); 
+        Graph_Init(graph, maze->start, maze->end); 
         Graph_Solve(graph);
 
         PathCollection* all_paths = Graph_FindAllPaths(graph, graph->start, graph->end);
@@ -60,8 +54,6 @@ int main(int argc, char* argv[]) {
         PathCollection_Free(all_paths);
 
         Maze_DrawBestWay(maze, graph);
-
-        Graph_Print(graph);
 
         while ( program_on ) {
                 while( SDL_PollEvent(&event) ) {
@@ -82,6 +74,9 @@ int main(int argc, char* argv[]) {
         SDL_DestroyWindow(win);
         SDL_DestroyRenderer(renderer);
         SDL_Quit();
+
+        Graph_Free(graph);
+        Maze_Free(maze);
 
         return 0;
 }

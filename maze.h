@@ -12,7 +12,7 @@ PathCollection* PathCollection_Construct();
 // Dodaje kopię ścieżki do kolekcji
 void PathCollection_Add(PathCollection* pc, Stack* path);
 
-// Zwalnia pamięć całej kolekcji i wszystkich ścieżek w niej
+// Czyszczenie
 void PathCollection_Free(PathCollection* pc);
 
 // Rekurencyjna funkcja DFS znajdująca WSZYSTKIE ścieżki od current do target
@@ -83,3 +83,5 @@ void Maze_DrawBestWay(Maze* m, Graph* g);
 // Każda ścieżka jest rysowana i renderowana osobno
 void Maze_DrawAllPaths(Maze* m, Graph* g, PathCollection* paths, SDL_Renderer* renderer);
 
+// Czyszczenie
+void Maze_Free(Maze* m);

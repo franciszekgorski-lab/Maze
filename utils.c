@@ -35,3 +35,9 @@ void iVector_Print(iVector* iv) {
 int* iVector_Access(iVector* iv, int index) {
         return (iv->ptr + index);
 }
+
+void iVector_Free(iVector* iv) {
+        if (iv == NULL) return;
+        if (iv->ptr != NULL) free(iv->ptr);
+        free(iv);
+}

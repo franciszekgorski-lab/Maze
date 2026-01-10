@@ -14,3 +14,5 @@ Cell* Cell_Construct (int x, int y, int cell_dimens);
 // Usuwa ścianę z komórki używając operacji bitowych
 void Cell_DelWall(Cell* cell, int wall);
 
+// Czyszczenie
+void Cell_Free(Cell* cell);

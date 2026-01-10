@@ -13,6 +13,9 @@ Connection* Connection_Construct(int dest, int weight);
 // Dodaje opis sekwencji ruchów do połączenia
 void Connection_AddDescription(Connection* c, Stack s);
 
+// Czyszczenie
+void Connection_Free(Connection* c);
+
 // Wierzchołek grafu (skrzyżowanie w labiryncie)
 typedef struct _vertex{
         int count;              // liczba połączeń wychodzących
@@ -27,6 +30,9 @@ Vertex* Vertex_Construct();
 
 // Dodaje połączenie z tego wierzchołka do dest o wadze weight
 void Vertex_AddConnection(Vertex* v, int dest, int weight);
+
+// Czyszczenie
+void Vertex_Free(Vertex* v);
 
 // Graf reprezentujący strukturę labiryntu (tylko skrzyżowania i końce)
 typedef struct _graph{
@@ -53,3 +59,6 @@ void Graph_Clear(Graph* g);
 // Znajduje najkrótsze ścieżki używając algorytmu Dijkstry
 // Po wywołaniu vertex[i]->distance zawiera najkrótszą odległość od startu
 void Graph_Solve(Graph* g);
+
+// Czyszczenie
+void Graph_Free(Graph* g);

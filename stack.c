@@ -75,3 +75,8 @@ void Stack_Print(Stack* stack) {
         }
 }
 
+void Stack_Free(Stack* stack) {
+        if (stack == NULL) return;
+        if (stack->movement != NULL) free(stack->movement);
+        free(stack);
+}

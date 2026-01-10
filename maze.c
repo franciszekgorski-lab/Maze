@@ -1,8 +1,5 @@
 #include "maze.h"
 
-//construct
-//returns a pointer to a Maze
-//      setting all the values considering all the passed in parameters and allocating place for all the pointers
 Maze* Maze_Construct (int w, int h, int cell_dimens) {
         Maze* temp = malloc(sizeof(Maze));
         temp->size = w * h;
@@ -19,8 +16,6 @@ Maze* Maze_Construct (int w, int h, int cell_dimens) {
         return temp;
 }
 
-//set cell type
-//      using bit map and adding the 'type' to types of a cell which lies there = ('x', 'y')
 void Maze_CellSet(Maze* maze, int x, int y, int type) {
         for (int i = 0; i < maze->size; i++) {
                 if ( i == ( x + (y * maze->w) ) ) {
@@ -35,7 +30,6 @@ void Maze_CellSet(Maze* maze, int x, int y, int type) {
         }
 }
 
-//find start
 int Maze_FindStart(Maze* maze) {
         for (int i = 0; i < maze->size; i++) {
                 if ( (maze->cells[i]->type & START) == START) return i;                
@@ -44,8 +38,6 @@ int Maze_FindStart(Maze* maze) {
         return 1;
 }
 
-//print maze specs
-//      prints x's, y's, width and height of all maze cells, created in the beginning for debugging reasons
 void Maze_Print(Maze* maze) {
         for (int i = 0; i < maze->size; i++) {
                 Cell* c = maze->cells[i];
@@ -53,9 +45,7 @@ void Maze_Print(Maze* maze) {
         }
 }
 
-// Renders visual representation of the maze
-//      Uses SDL2 libraries to create a window where
-void Maze_Render(Maze* maze, SDL_Renderer* renderer, int dborder) { //dborder = double border - 2 pixels wide
+void Maze_Render(Maze* maze, SDL_Renderer* renderer, int dborder) { 
         int x = 0;
         int y = 0;
         int dim = 0;
@@ -216,7 +206,6 @@ Stack* Maze_FindWay(Maze* maze) {
         return available;
 }
 
-// Creates a connection between two mazes
 void Maze_HelloNeighbour (Maze* maze, iVector* v1, iVector* v2) {
         int index_v1 = 0;
         int index_v2 = 0;
@@ -365,6 +354,12 @@ void Maze_GenMulti(Maze* maze, SDL_Renderer* renderer, int complexity, int do_re
                                                 Maze_Render(maze, renderer, 1);
                                                 SDL_RenderPresent(renderer);
                                         }
+
+                                        for (int x = 0; x < 4; x++) {
+                                                iVector_Free(index_map[x]);
+                                                Stack_Free(stack_list[x]);
+                                        }
+
                                         return;
                                 }
                                   
@@ -444,7 +439,9 @@ Stack Graph_FindWayCell(Maze* m, Graph* g, int index) {
                 if (Maze_GetNextCell(m, dir, &temp_index) == 1) Stack_Push(stack, dir);
         }
 
-        return *stack;
+        Stack result = *stack;
+        free(stack);
+        return result;
 }
 
 void Maze_LoadSequence(Maze* m, Stack* s, int index, int type) {
@@ -471,8 +468,8 @@ Graph* Maze_ConvertToGraph(Maze* m) {
                 }
         }
 
-        g->vertex[g->start]->index = g->start;
-        g->vertex[g->end]->index = g->end;
+        g->vertex[g->start]->index = m->start;
+        g->vertex[g->end]->index = m->end;
         
         int index = 0;
 
@@ -519,6 +516,7 @@ Graph* Maze_ConvertToGraph(Maze* m) {
                         Connection_AddDescription(g->vertex[i]->connection[g->vertex[i]->count - 1], *desc);
                         free(desc);
                 }
+
         }
         
         Graph_Clear(g);
@@ -529,7 +527,7 @@ Graph* Maze_ConvertToGraph(Maze* m) {
 void Maze_DrawBestWay(Maze* m, Graph* g) {
         m->index = m->end;
 
-        while ( m->index != 0 ) {
+        while ( m->index != m->start ) {
                 int min = 0;
                 for (int i = 0; i < g->vertex[m->index]->count; i++) {
                         Connection* c = g->vertex[m->index]->connection[i];
@@ -639,4 +637,16 @@ void Maze_DrawAllPathsOverlap(Maze* m, Graph* g, PathCollection* paths) {
         for (int i = 0; i < paths->count; i++) {
                 Maze_LoadSequence(m, paths->paths[i], m->start, WAY);
         }
+}
+
+void Maze_Free(Maze* m) {
+        if (m == NULL) return;
+        Stack_Free(m->stack);
+
+        for (int i = 0; i < m->size; i++) {
+                Cell_Free(m->cells[i]);
+        }
+
+        if (m->cells != NULL) free(m->cells);
+        free(m);
 }

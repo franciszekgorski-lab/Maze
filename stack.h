@@ -24,3 +24,5 @@ DIRS Stack_Pop(Stack* stack);
 // Wypisuje zawartość stosu do konsoli
 void Stack_Print(Stack* stack);
 
+// Czyszczenie
+void Stack_Free(Stack* stack);

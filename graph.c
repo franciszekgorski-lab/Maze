@@ -13,6 +13,12 @@ void Connection_AddDescription(Connection* c, Stack s) {
         c->stack = s;
 }
 
+void Connection_Free(Connection* c) {
+        if (c == NULL) return;
+        if (c->stack.movement != NULL) free(c->stack.movement);
+        free(c);
+}
+
 //vertex
 Vertex* Vertex_Construct() {
         Vertex* temp = malloc(sizeof(Vertex));
@@ -32,20 +38,30 @@ void Vertex_AddConnection(Vertex* v, int dest, int weight) {
 }
 
 void Vertex_DelConnection(Vertex* v, int index) {
-    if (!v || index < 0 || index >= v->count) return;
+        if (!v || index < 0 || index >= v->count) return;
 
-    free(v->connection[index]);
+        free(v->connection[index]);
 
-    v->connection[index] = v->connection[v->count - 1];
+        v->connection[index] = v->connection[v->count - 1];
 
-    v->count--;
+        v->count--;
 
-    if (v->count == 0) {
-        free(v->connection);
-        v->connection = NULL;
-    } else {
-        v->connection = realloc(v->connection, v->count * sizeof(Connection*));
-    }
+        if (v->count == 0) {
+                free(v->connection);
+                v->connection = NULL;
+        } else {
+                v->connection = realloc(v->connection, v->count * sizeof(Connection*));
+        }
+}
+
+void Vertex_Free(Vertex* v) {
+        if (v == NULL) return;
+        for (int i = 0; i < v->count; i++) {
+                if (v->connection[i] != NULL) Connection_Free(v->connection[i]);
+        }
+
+        if (v->connection != NULL) free(v->connection);
+        free(v);
 }
 
 //graph
@@ -160,5 +176,16 @@ void Graph_Solve(Graph* g) {
 
                 discovered[min_dist] = 1;
         }
+
+        free(discovered);
 }
 
+void Graph_Free(Graph* g) {
+        if ( g == NULL ) return;
+        for (int i = 0; i < g->vertices; i++) {
+                if (g->vertex[i] != NULL) Vertex_Free(g->vertex[i]);
+        }
+
+        if (g->vertex != NULL) free(g->vertex);
+        free(g);
+}

@@ -46,3 +46,5 @@ void iVector_Print(iVector* iv);
 // Zwraca wskaźnik na element o danym indeksie
 int* iVector_Access(iVector* iv, int index);
 
+// Czyszczenie
+void iVector_Free(iVector* iv);
