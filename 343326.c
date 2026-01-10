@@ -17,6 +17,14 @@ int main(int argc, char* argv[]) {
                 cell_size   = atoi(argv[3]);
                 end_x = width - 1;
                 end_y = heigth - 1;
+        } else {
+                printf("Nieodpowiednia ilość parametrów.\n");
+                return 1;
+        }
+
+        if (width < 5 || heigth < 5) {
+                printf("Nieodpowiednia wielkość labiryntu.\n");
+                return 1;
         }
 
         Maze* maze = Maze_Construct(width, heigth, cell_size);

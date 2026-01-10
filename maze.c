@@ -468,8 +468,11 @@ Graph* Maze_ConvertToGraph(Maze* m) {
                 }
         }
 
-        g->vertex[g->start]->index = m->start;
-        g->vertex[g->end]->index = m->end;
+        g->start = m->start;
+        g->end = m->end;
+
+        g->vertex[g->start]->index = g->start;
+        g->vertex[g->end]->index = g->end;
         
         int index = 0;
 
